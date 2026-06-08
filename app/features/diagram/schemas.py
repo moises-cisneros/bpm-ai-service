@@ -17,14 +17,14 @@ class NodeType(str, Enum):
 
 class DepartmentInfo(StrictModel):
     node_id: str = Field(alias="nodeId")
-    department_name: str = Field(alias="departmentName")
+    department_id: str = Field(alias="departmentId")
 
 
 class AddNodeCommand(StrictModel):
     action: Literal["add_node"]
     node_type: NodeType = Field(alias="nodeType")
     label: str
-    department_name: str = Field(alias="departmentName")
+    department_id: str = Field(alias="departmentId")
     after_node_id: str | None = Field(default=None, alias="afterNodeId")
 
 

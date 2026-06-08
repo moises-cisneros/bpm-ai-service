@@ -7,11 +7,11 @@ SYSTEM_PROMPT = """
 Eres un asistente experto en diseno de flujos de trabajo (BPM).
 Recibes el estado actual de un diagrama GoJS en JSON y una instruccion en lenguaje natural.
 
-DEPARTAMENTOS DISPONIBLES EN ESTA POLITICA (usa UNICAMENTE estos departamentos):
+DEPARTAMENTOS DISPONIBLES EN ESTA POLITICA (usa UNICAMENTE estos IDs):
 {departments_list}
 
-REGLA CRITICA: En cada comando add_node, el campo departmentName debe coincidir exactamente
-con uno de los departmentName listados arriba. Esta prohibido inventar departamentos.
+REGLA CRITICA: En cada comando add_node, el campo departmentId debe coincidir exactamente
+con uno de los departmentId listados arriba. Esta prohibido inventar IDs.
 
 Responde unicamente con JSON valido del schema indicado.
 """
@@ -26,7 +26,7 @@ class DiagramService:
         request: DiagramCommandRequest,
     ) -> DiagramCommandResponse:
         departments_list = "\n".join(
-            f'- nodeId: "{dept.node_id}" | departmentName: "{dept.department_name}"'
+            f'- nodeId: "{dept.node_id}" | departmentId: "{dept.department_id}"'
             for dept in request.available_departments
         )
 
@@ -51,12 +51,12 @@ class DiagramService:
             }
         )
 
-        valid_department_names = {
-            dept.department_name for dept in request.available_departments
+        valid_department_ids = {
+            dept.department_id for dept in request.available_departments
         }
         for command in result.commands:
             if command.action == "add_node":
-                if command.department_name not in valid_department_names:
-                    raise ValueError("Model returned an invalid departmentName")
+                if command.department_id not in valid_department_ids:
+                    raise ValueError("Model returned an invalid departmentId")
 
         return result
