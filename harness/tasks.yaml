@@ -1,0 +1,185 @@
+features:
+  # ============================================================
+  # ÉPICA 1: Diseño por Voz e IA
+  # ============================================================
+  - id: ff_ai_voice_diagram_builder
+    name: "Diseño de Diagrama por Voz e IA"
+    epic: "Épica 1"
+    flag: "ff_ai_voice_diagram_builder"
+    tasks:
+      - id: AI-01
+        description: "Implementar router diagram.py: POST /api/ai/diagram/execute-command"
+        status: TODO
+        owner: ai-team
+      - id: AI-02
+        description: "DiagramIntentService: prompt LLM para mapear comando → operaciones de diagrama"
+        status: TODO
+        owner: ai-team
+      - id: AI-03
+        description: "Modelos Pydantic: DiagramCommand, DiagramOperation (add_node, connect_nodes, set_condition)"
+        status: TODO
+        owner: ai-team
+      - id: AI-04
+        description: "Integración BackendMcpClient.apply_diagram_operation() para persistencia"
+        status: TODO
+        owner: ai-team
+      - id: AI-05
+        description: "Prompt: diagram_intent_prompt.md — incluir operaciones disponibles y ejemplos few-shot"
+        status: TODO
+        owner: ai-team
+
+  # ============================================================
+  # ÉPICA 5: IA para Llenado de Formularios por Voz
+  # ============================================================
+  - id: ff_ai_voice_form_fill
+    name: "Llenado Automático de Formulario por Voz"
+    epic: "Épica 5"
+    flag: "ff_ai_voice_form_fill"
+    tasks:
+      - id: AI-06
+        description: "WhisperService: transcribe(audio_bytes) → str, con language='es'"
+        status: TODO
+        owner: ai-team
+      - id: AI-07
+        description: "AudioUtils: conversión de formato, filtro de silencio, compresión antes de Whisper"
+        status: TODO
+        owner: ai-team
+      - id: AI-08
+        description: "FieldExtractorService: LLM con schema del formulario → JSON campo:valor"
+        status: TODO
+        owner: ai-team
+      - id: AI-09
+        description: "Router voice.py: POST /api/ai/voice/transcribe y POST /api/ai/voice/form-fill"
+        status: TODO
+        owner: ai-team
+      - id: AI-10
+        description: "Prompt: form_fill_prompt.md v1.2 — schema JSON + few-shot + formato estricto"
+        status: TODO
+        owner: ai-team
+      - id: AI-11
+        description: "validate_llm_output(): reintentos para parsear JSON del LLM con Pydantic"
+        status: TODO
+        owner: ai-team
+      - id: AI-12
+        description: "Tests: test_form_fill.py con 10 casos de prueba incluyendo audio con ruido"
+        status: TODO
+        owner: ai-team
+
+  # ============================================================
+  # ÉPICA 6: IA para Asignación Automática de Política
+  # ============================================================
+  - id: ff_ai_auto_policy_assignment
+    name: "Autodetección de Política por Descripción de Voz"
+    epic: "Épica 6"
+    flag: "ff_ai_auto_policy_assignment"
+    tasks:
+      - id: AI-13
+        description: "PolicyClassifierService: LLM con catálogo de políticas → { policyId, confidence }"
+        status: TODO
+        owner: ai-team
+      - id: AI-14
+        description: "Integración BackendMcpClient.get_policies_catalog() para contexto del LLM"
+        status: TODO
+        owner: ai-team
+      - id: AI-15
+        description: "Lógica de threshold: < 0.8 → requiresHumanApproval, < 0.5 → pedir más info"
+        status: TODO
+        owner: ai-team
+      - id: AI-16
+        description: "Router policy_classifier.py: POST /api/ai/classify-policy"
+        status: TODO
+        owner: ai-team
+      - id: AI-17
+        description: "Prompt: policy_classifier_prompt.md — incluir lista dinámica de políticas"
+        status: TODO
+        owner: ai-team
+      - id: AI-18
+        description: "Tests: test_policy_classifier.py — cobertura de casos ambiguos y confianza baja"
+        status: TODO
+        owner: ai-team
+
+  # ============================================================
+  # ÉPICA 7: Reportes por Lenguaje Natural
+  # ============================================================
+  - id: ff_ai_natural_language_reports
+    name: "Reportes por Lenguaje Natural (Text-to-Mongo)"
+    epic: "Épica 7"
+    flag: "ff_ai_natural_language_reports"
+    tasks:
+      - id: AI-19
+        description: "TextToMongoService: LLM con schema de colecciones → pipeline de aggregation"
+        status: TODO
+        owner: ai-team
+      - id: AI-20
+        description: "QuerySanitizer: lista blanca de stages permitidos ($match, $group, etc.)"
+        status: TODO
+        owner: ai-team
+      - id: AI-21
+        description: "Router reports.py: POST /api/ai/reports/generate"
+        status: TODO
+        owner: ai-team
+      - id: AI-22
+        description: "Integración BackendMcpClient.execute_mongo_query(pipeline) para ejecutar"
+        status: TODO
+        owner: ai-team
+      - id: AI-23
+        description: "Prompt: text_to_mongo_prompt.md — incluir schema de colecciones process_instances, policies"
+        status: TODO
+        owner: ai-team
+      - id: AI-24
+        description: "Tests: test_text_to_mongo.py — verificar sanitización y que pipeline sea ejecutable"
+        status: TODO
+        owner: ai-team
+
+  # ============================================================
+  # SERVIDOR MCP
+  # ============================================================
+  - id: mcp_server
+    name: "Servidor MCP de Herramientas IA"
+    epic: "Infraestructura"
+    tasks:
+      - id: AI-25
+        description: "Router mcp_server.py: GET /mcp/tools (listado) y POST /mcp/tools/{tool_name}"
+        status: TODO
+        owner: ai-team
+      - id: AI-26
+        description: "Tool: transcribe_audio — wrapper del WhisperService"
+        status: TODO
+        owner: ai-team
+      - id: AI-27
+        description: "Tool: fill_form_from_audio — wrapper del FormFillService"
+        status: TODO
+        owner: ai-team
+      - id: AI-28
+        description: "Tool: classify_policy — wrapper del PolicyClassifierService"
+        status: TODO
+        owner: ai-team
+      - id: AI-29
+        description: "Tool: generate_mongo_query — wrapper del TextToMongoService (sin ejecutar)"
+        status: TODO
+        owner: ai-team
+
+  # ============================================================
+  # ÉPICA 8: Motor Predictivo ML
+  # ============================================================
+  - id: ff_ml_predictive_engine
+    name: "Integración Motor Predictivo TensorFlow"
+    epic: "Épica 8"
+    flag: "ff_ml_predictive_engine"
+    tasks:
+      - id: AI-30
+        description: "TensorFlow Model: Entrenar modelo predictivo de Riesgo de Demora (Bajo/Medio/Alto) basado en historial de tiempo"
+        status: TODO
+        owner: ai-team
+      - id: AI-31
+        description: "TensorFlow Model: Algoritmo de Priorización para sugerir orden de atención"
+        status: TODO
+        owner: ai-team
+      - id: AI-32
+        description: "TensorFlow Model: Detección de Anomalías usando Isolation Forest para patrones atípicos"
+        status: TODO
+        owner: ai-team
+      - id: AI-33
+        description: "Cliente HTTP/Proxy para consultar resultados de ML y escribir predicciones en MongoDB vía backend"
+        status: TODO
+        owner: ai-team
