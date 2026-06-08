@@ -78,3 +78,7 @@ langchain==0.2.x       # Orquestación de prompts y chains
 python-dotenv==1.x
 pytest==8.x
 ```
+
+## Restricción de Desarrollo (RNF)
+
+**IMPORTANTE:** Para garantizar la integridad de datos en MongoDB (Schema-on-read), el equipo de IA NO debe iniciar la integración de funcionalidades sin antes recibir o generar el documento oficial de contrato de API (`api-ai.md`). Este documento basado en Swagger/OpenAPI actúa como la única barrera real de validación de datos en el intercambio con el backend y el frontend.
