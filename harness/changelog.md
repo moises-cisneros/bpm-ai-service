@@ -46,6 +46,16 @@
 
 - `app/routers/mcp_server.py`: `GET /mcp/tools` (listado con input_schema), `POST /mcp/tools/transcribe_audio`, `POST /mcp/tools/fill_form_from_audio`, `POST /mcp/tools/classify_policy`, `POST /mcp/tools/generate_mongo_query` (sin ejecutar).
 
+#### Épica 8 — Motor Predictivo ML (AI-30 a AI-33)
+
+- `app/services/ml_engine/delay_risk_model.py`: Modelo Scikit-Learn (simulado) para Predicción de Riesgo de Demora.
+- `app/services/ml_engine/priority_scorer.py`: Modelo Scikit-Learn (simulado) para Recomendaciones de Prioridad basado en SLA y características del cliente/trámite.
+- `app/services/ml_engine/anomaly_detector.py`: Modelo TensorFlow (RNN/LSTM simulado) para Detección de Anomalías en el grafo de ejecución.
+- `app/models/ml_models.py`: Modelos Pydantic v2 `RiskLevel`, `DelayRiskPrediction`, `PriorityScorePrediction`, `AnomalyPrediction`, `MLPredictionResponse`, `MLPredictionRequest`.
+- `app/routers/ml_predictions.py`: Endpoints `/api/ai/ml/predict-risk`, `/api/ai/ml/priority-score`, `/api/ai/ml/detect-anomaly` con guardado asíncrono en MongoDB vía BackgroundTasks y BackendMcpClient.
+- `tests/test_ml_engine.py`: Pruebas automatizadas para los tres endpoints predictivos.
+
+
 #### Infraestructura transversal
 
 - `app/config.py`: Settings con pydantic-settings.
