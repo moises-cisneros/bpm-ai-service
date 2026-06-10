@@ -160,26 +160,26 @@ features:
         owner: ai-team
 
   # ============================================================
-  # ÉPICA 8: Motor Predictivo ML
+  # ÉPICA 8: Motor Predictivo ML (TensorFlow / Scikit-Learn)
   # ============================================================
   - id: ff_ml_predictive_engine
-    name: "Integración Motor Predictivo TensorFlow"
+    name: "Motor Predictivo Inteligente (Asíncrono)"
     epic: "Épica 8"
     flag: "ff_ml_predictive_engine"
     tasks:
       - id: AI-30
-        description: "TensorFlow Model: Entrenar modelo predictivo de Riesgo de Demora (Bajo/Medio/Alto) basado en historial de tiempo"
+        description: "Scikit-Learn Model: Analizar asíncronamente el histórico de process_instances para generar Predicción de Riesgo de Demora (BAJO, MEDIO, ALTO)"
         status: TODO
         owner: ai-team
       - id: AI-31
-        description: "TensorFlow Model: Algoritmo de Priorización para sugerir orden de atención"
+        description: "Scikit-Learn Model: Implementar algoritmo de Recomendaciones de Prioridad basado en SLA y características del cliente/trámite"
         status: TODO
         owner: ai-team
       - id: AI-32
-        description: "TensorFlow Model: Detección de Anomalías usando Isolation Forest para patrones atípicos"
+        description: "TensorFlow Model (RNN/LSTM): Detección de Anomalías en el grafo de ejecución, disparando alertas por desviaciones irregulares en la secuencia de task_records"
         status: TODO
         owner: ai-team
       - id: AI-33
-        description: "Cliente HTTP/Proxy para consultar resultados de ML y escribir predicciones en MongoDB vía backend"
+        description: "Pipeline Asíncrono: Integración continua para inyectar exclusivamente estas 3 salidas ML en la colección ml_predictions en MongoDB (vía BackendMcpClient o endpoint REST del backend) para consumo del Administrador web"
         status: TODO
         owner: ai-team
