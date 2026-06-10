@@ -15,6 +15,7 @@ CONFIDENCE_REQUEST_MORE_INFO = 0.5
 
 class BackendMcpClientError(Exception):
     """Se lanza cuando el BackendMcpClient recibe un error del backend."""
+
     pass
 
 
@@ -39,9 +40,7 @@ class BackendMcpClient:
             {"policyId": policy_id, "operations": operations},
         )
 
-    async def get_form_schema(
-        self, policy_id: str, node_id: str
-    ) -> list[FormField]:
+    async def get_form_schema(self, policy_id: str, node_id: str) -> list[FormField]:
         raw = await self._call(
             "get_form_schema", {"policyId": policy_id, "nodeId": node_id}
         )

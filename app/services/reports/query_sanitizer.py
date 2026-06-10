@@ -1,33 +1,38 @@
-ALLOWED_STAGES: frozenset[str] = frozenset({
-    "$match",
-    "$group",
-    "$sort",
-    "$project",
-    "$lookup",
-    "$unwind",
-    "$limit",
-    "$skip",
-    "$count",
-    "$addFields",
-})
+ALLOWED_STAGES: frozenset[str] = frozenset(
+    {
+        "$match",
+        "$group",
+        "$sort",
+        "$project",
+        "$lookup",
+        "$unwind",
+        "$limit",
+        "$skip",
+        "$count",
+        "$addFields",
+    }
+)
 
-FORBIDDEN_STAGES: frozenset[str] = frozenset({
-    "$merge",
-    "$out",
-    "$set",
-    "$unset",
-    "$replaceRoot",
-    "$replaceWith",
-    "$indexStats",
-    "$planCacheStats",
-    "$currentOp",
-    "$listLocalSessions",
-    "$listSessions",
-})
+FORBIDDEN_STAGES: frozenset[str] = frozenset(
+    {
+        "$merge",
+        "$out",
+        "$set",
+        "$unset",
+        "$replaceRoot",
+        "$replaceWith",
+        "$indexStats",
+        "$planCacheStats",
+        "$currentOp",
+        "$listLocalSessions",
+        "$listSessions",
+    }
+)
 
 
 class QuerySanitizationError(Exception):
     """Se lanza cuando el pipeline generado por el LLM contiene operaciones no permitidas."""
+
     pass
 
 

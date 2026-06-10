@@ -32,7 +32,10 @@ MCP_TOOLS: list[McpToolDefinition] = [
         input_schema={
             "type": "object",
             "properties": {
-                "audio_base64": {"type": "string", "description": "Audio codificado en base64"},
+                "audio_base64": {
+                    "type": "string",
+                    "description": "Audio codificado en base64",
+                },
             },
             "required": ["audio_base64"],
         },
@@ -67,8 +70,14 @@ MCP_TOOLS: list[McpToolDefinition] = [
         input_schema={
             "type": "object",
             "properties": {
-                "audio_base64": {"type": "string", "description": "Audio en base64 (opcional)"},
-                "text": {"type": "string", "description": "Texto de descripción (opcional)"},
+                "audio_base64": {
+                    "type": "string",
+                    "description": "Audio en base64 (opcional)",
+                },
+                "text": {
+                    "type": "string",
+                    "description": "Texto de descripción (opcional)",
+                },
             },
             "anyOf": [
                 {"required": ["audio_base64"]},
@@ -85,7 +94,10 @@ MCP_TOOLS: list[McpToolDefinition] = [
         input_schema={
             "type": "object",
             "properties": {
-                "text": {"type": "string", "description": "Descripción de la consulta en lenguaje natural"},
+                "text": {
+                    "type": "string",
+                    "description": "Descripción de la consulta en lenguaje natural",
+                },
             },
             "required": ["text"],
         },
@@ -105,7 +117,10 @@ async def mcp_transcribe_audio(request: TranscriptionRequest) -> dict[str, Any]:
         transcription, processing_time_ms = await whisper_service.transcribe(
             request.audio_base64
         )
-        return {"transcription": transcription, "processing_time_ms": processing_time_ms}
+        return {
+            "transcription": transcription,
+            "processing_time_ms": processing_time_ms,
+        }
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:

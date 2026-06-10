@@ -9,6 +9,7 @@ T = TypeVar("T", bound=BaseModel)
 
 class LLMOutputValidationError(Exception):
     """Se lanza cuando el output del LLM no puede ser parseado al schema Pydantic esperado."""
+
     pass
 
 

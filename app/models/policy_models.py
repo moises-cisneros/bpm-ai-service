@@ -1,8 +1,11 @@
+from __future__ import annotations
 from pydantic import BaseModel, Field
 
 
 class PolicyClassificationRequest(BaseModel):
-    audio_base64: str | None = Field(None, description="Audio codificado en base64 (opcional)")
+    audio_base64: str | None = Field(
+        None, description="Audio codificado en base64 (opcional)"
+    )
     text: str | None = Field(None, description="Texto de descripción (opcional)")
     policy_id: str | None = None
 

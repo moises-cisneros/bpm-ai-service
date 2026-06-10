@@ -22,7 +22,7 @@ def calculate_rms(samples: list[float]) -> float:
     """Calcula el nivel RMS (Root Mean Square) de una señal de audio."""
     if not samples:
         return 0.0
-    mean_square = sum(s ** 2 for s in samples) / len(samples)
+    mean_square = sum(s**2 for s in samples) / len(samples)
     return math.sqrt(mean_square)
 
 
@@ -33,7 +33,9 @@ def rms_to_db(rms: float) -> float:
     return 20 * math.log10(rms)
 
 
-def filter_silence_from_wav(audio_bytes: bytes, silence_threshold_db: float = -40.0) -> bytes:
+def filter_silence_from_wav(
+    audio_bytes: bytes, silence_threshold_db: float = -40.0
+) -> bytes:
     """
     Filtra segmentos de silencio de un archivo WAV.
     Retorna el audio con silencio eliminado al inicio y al final.
@@ -61,7 +63,10 @@ def filter_silence_from_wav(audio_bytes: bytes, silence_threshold_db: float = -4
         if window_size == 0:
             return audio_bytes
 
-        windows = [normalized[i:i + window_size] for i in range(0, len(normalized), window_size)]
+        windows = [
+            normalized[i : i + window_size]
+            for i in range(0, len(normalized), window_size)
+        ]
         window_rms_db = [rms_to_db(calculate_rms(w)) for w in windows]
 
         # Encontrar inicio y fin sin silencio
@@ -87,8 +92,9 @@ def filter_silence_from_wav(audio_bytes: bytes, silence_threshold_db: float = -4
             return audio_bytes
 
         # Convertir de vuelta a bytes
-        trimmed_raw = struct.pack(f"<{len(trimmed_samples)}h",
-                                  *[int(s * 32767) for s in trimmed_samples])
+        trimmed_raw = struct.pack(
+            f"<{len(trimmed_samples)}h", *[int(s * 32767) for s in trimmed_samples]
+        )
 
         output = io.BytesIO()
         with wave.open(output, "wb") as out_wav:

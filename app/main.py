@@ -1,7 +1,14 @@
 import structlog
 from fastapi import FastAPI
 
-from app.routers import voice, policy_classifier, reports, diagram, mcp_server, ml_predictions
+from app.routers import (
+    voice,
+    policy_classifier,
+    reports,
+    diagram,
+    mcp_server,
+    ml_predictions,
+)
 
 logger = structlog.get_logger(__name__)
 
@@ -9,6 +16,9 @@ app = FastAPI(
     title="bpm-ai-service",
     description="FlowGov — Orquestador IA: STT, Form Fill, Policy Classifier, Text-to-Mongo, Diagram Builder",
     version="2.0.0",
+    docs_url="/api/ai/docs",
+    openapi_url="/api/ai/openapi.json",
+    redoc_url="/api/ai/redoc",
 )
 
 app.include_router(voice.router)

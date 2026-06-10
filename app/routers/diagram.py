@@ -3,7 +3,10 @@ from fastapi import APIRouter, HTTPException, Depends
 
 from app.models.diagram_models import DiagramCommandRequest, DiagramCommandResponse
 from app.services.diagram import diagram_intent_service
-from app.services.mcp_client.backend_mcp_client import BackendMcpClient, BackendMcpClientError
+from app.services.mcp_client.backend_mcp_client import (
+    BackendMcpClient,
+    BackendMcpClientError,
+)
 from app.utils.harness_client import HarnessClient
 from app.utils.json_validator import LLMOutputValidationError
 

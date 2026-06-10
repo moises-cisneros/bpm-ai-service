@@ -26,6 +26,7 @@ def make_mcp_client(query_result: list[dict] = None) -> MagicMock:
 
 # ─── Query Sanitizer Unit Tests ───────────────────────────────────────────────
 
+
 def test_sanitizer_allows_valid_read_only_pipeline():
     pipeline = [
         {"$match": {"status": "completed"}},
@@ -81,7 +82,14 @@ def test_sanitizer_allows_all_permitted_stages():
         {"$group": {"_id": None}},
         {"$sort": {"_id": 1}},
         {"$project": {"name": 1}},
-        {"$lookup": {"from": "users", "localField": "assigned_to", "foreignField": "_id", "as": "user"}},
+        {
+            "$lookup": {
+                "from": "users",
+                "localField": "assigned_to",
+                "foreignField": "_id",
+                "as": "user",
+            }
+        },
         {"$unwind": "$user"},
         {"$limit": 100},
         {"$skip": 0},
@@ -94,25 +102,35 @@ def test_sanitizer_allows_all_permitted_stages():
 
 # ─── TextToMongoService Integration Tests ─────────────────────────────────────
 
+
 @pytest.mark.asyncio
 @patch("app.services.reports.text_to_mongo._client")
 async def test_text_to_mongo_happy_path(mock_openai_client):
     """Caso feliz: genera pipeline válido y retorna datos."""
-    llm_response = json.dumps({
-        "collection": "process_instances",
-        "pipeline": [
-            {"$match": {"department": "Técnico", "created_at": {"$gte": "2026-05-01", "$lte": "2026-05-31"}}},
-            {"$group": {"_id": "$status", "count": {"$sum": 1}}},
-            {"$sort": {"count": -1}},
-        ],
-    })
+    llm_response = json.dumps(
+        {
+            "collection": "process_instances",
+            "pipeline": [
+                {
+                    "$match": {
+                        "department": "Técnico",
+                        "created_at": {"$gte": "2026-05-01", "$lte": "2026-05-31"},
+                    }
+                },
+                {"$group": {"_id": "$status", "count": {"$sum": 1}}},
+                {"$sort": {"count": -1}},
+            ],
+        }
+    )
     mock_openai_client.chat.completions.create = AsyncMock(
         return_value=make_mock_openai_response(llm_response)
     )
-    mcp_client = make_mcp_client([
-        {"_id": "completed", "count": 45},
-        {"_id": "in_progress", "count": 12},
-    ])
+    mcp_client = make_mcp_client(
+        [
+            {"_id": "completed", "count": 45},
+            {"_id": "in_progress", "count": 12},
+        ]
+    )
 
     from app.services.reports import text_to_mongo
 
@@ -128,13 +146,15 @@ async def test_text_to_mongo_happy_path(mock_openai_client):
 @patch("app.services.reports.text_to_mongo._client")
 async def test_text_to_mongo_sanitization_blocks_merge(mock_openai_client):
     """Pipeline con $merge debe ser bloqueado antes de ejecutarse."""
-    malicious_llm_response = json.dumps({
-        "collection": "process_instances",
-        "pipeline": [
-            {"$match": {"status": "completed"}},
-            {"$merge": {"into": "process_instances_backup"}},
-        ],
-    })
+    malicious_llm_response = json.dumps(
+        {
+            "collection": "process_instances",
+            "pipeline": [
+                {"$match": {"status": "completed"}},
+                {"$merge": {"into": "process_instances_backup"}},
+            ],
+        }
+    )
     mock_openai_client.chat.completions.create = AsyncMock(
         return_value=make_mock_openai_response(malicious_llm_response)
     )
@@ -154,12 +174,14 @@ async def test_text_to_mongo_sanitization_blocks_merge(mock_openai_client):
 @patch("app.services.reports.text_to_mongo._client")
 async def test_text_to_mongo_empty_result(mock_openai_client):
     """Pipeline válido pero sin resultados: retorna data vacía."""
-    llm_response = json.dumps({
-        "collection": "process_instances",
-        "pipeline": [
-            {"$match": {"department": "Inexistente"}},
-        ],
-    })
+    llm_response = json.dumps(
+        {
+            "collection": "process_instances",
+            "pipeline": [
+                {"$match": {"department": "Inexistente"}},
+            ],
+        }
+    )
     mock_openai_client.chat.completions.create = AsyncMock(
         return_value=make_mock_openai_response(llm_response)
     )
@@ -201,10 +223,12 @@ async def test_text_to_mongo_pipeline_is_executable(mock_openai_client):
         {"$match": {"status": "in_progress"}},
         {"$limit": 50},
     ]
-    llm_response = json.dumps({
-        "collection": "process_instances",
-        "pipeline": pipeline_stages,
-    })
+    llm_response = json.dumps(
+        {
+            "collection": "process_instances",
+            "pipeline": pipeline_stages,
+        }
+    )
     mock_openai_client.chat.completions.create = AsyncMock(
         return_value=make_mock_openai_response(llm_response)
     )

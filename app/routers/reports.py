@@ -2,7 +2,10 @@ import structlog
 from fastapi import APIRouter, HTTPException, Depends
 
 from app.models.report_models import ReportRequest, MongoQueryResult
-from app.services.mcp_client.backend_mcp_client import BackendMcpClient, BackendMcpClientError
+from app.services.mcp_client.backend_mcp_client import (
+    BackendMcpClient,
+    BackendMcpClientError,
+)
 from app.services.reports import text_to_mongo
 from app.services.reports.query_sanitizer import QuerySanitizationError
 from app.utils.harness_client import HarnessClient
@@ -28,7 +31,9 @@ async def generate_report(
         return result
     except QuerySanitizationError as e:
         logger.warning("pipeline_sanitization_failed", error=str(e))
-        raise HTTPException(status_code=422, detail=f"Generated pipeline is unsafe: {str(e)}")
+        raise HTTPException(
+            status_code=422, detail=f"Generated pipeline is unsafe: {str(e)}"
+        )
     except LLMOutputValidationError as e:
         raise HTTPException(status_code=422, detail=f"LLM output invalid: {str(e)}")
     except BackendMcpClientError as e:

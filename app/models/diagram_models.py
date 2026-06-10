@@ -1,14 +1,19 @@
+from __future__ import annotations
 from pydantic import BaseModel, Field
 from typing import Literal
 
 
 class DiagramCommandRequest(BaseModel):
     policy_id: str
-    command: str = Field(..., description="Comando en lenguaje natural para operar el diagrama")
+    command: str = Field(
+        ..., description="Comando en lenguaje natural para operar el diagrama"
+    )
 
 
 class DiagramOperation(BaseModel):
-    op: Literal["add_node", "connect_nodes", "set_condition", "assign_department", "move_node"]
+    op: Literal[
+        "add_node", "connect_nodes", "set_condition", "assign_department", "move_node"
+    ]
     label: str | None = None
     department: str | None = None
     node_type: str | None = None

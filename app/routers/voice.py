@@ -22,10 +22,14 @@ async def transcribe_audio(
     harness: HarnessClient = Depends(),
 ) -> TranscriptionResult:
     if not harness.is_enabled("ff_ai_voice_form_fill"):
-        raise HTTPException(status_code=501, detail="Feature ff_ai_voice_form_fill is disabled")
+        raise HTTPException(
+            status_code=501, detail="Feature ff_ai_voice_form_fill is disabled"
+        )
 
     try:
-        transcription, processing_time_ms = await whisper_service.transcribe(request.audio_base64)
+        transcription, processing_time_ms = await whisper_service.transcribe(
+            request.audio_base64
+        )
         return TranscriptionResult(
             transcription=transcription,
             processing_time_ms=processing_time_ms,
@@ -43,7 +47,9 @@ async def form_fill_endpoint(
     harness: HarnessClient = Depends(),
 ) -> FormFillResponse:
     if not harness.is_enabled("ff_ai_voice_form_fill"):
-        raise HTTPException(status_code=501, detail="Feature ff_ai_voice_form_fill is disabled")
+        raise HTTPException(
+            status_code=501, detail="Feature ff_ai_voice_form_fill is disabled"
+        )
 
     try:
         result = await form_fill_service.process(request)

@@ -1,3 +1,4 @@
+from __future__ import annotations
 from pydantic import BaseModel, Field
 from typing import Literal
 
@@ -5,7 +6,9 @@ from typing import Literal
 class FormField(BaseModel):
     field_id: str
     label: str
-    field_type: Literal["TEXT", "NUMBER", "DATE", "BOOLEAN", "SELECT", "IMAGE", "SIGNATURE"]
+    field_type: Literal[
+        "TEXT", "NUMBER", "DATE", "BOOLEAN", "SELECT", "IMAGE", "SIGNATURE"
+    ]
     required: bool = False
     options: list[str] = Field(default_factory=list)
 

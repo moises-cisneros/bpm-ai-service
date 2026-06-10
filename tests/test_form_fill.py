@@ -19,9 +19,24 @@ def make_mock_whisper_response(text: str) -> MagicMock:
 
 
 SAMPLE_SCHEMA = [
-    FormField(field_id="fecha_visita", label="Fecha de Visita", field_type="DATE", required=True),
-    FormField(field_id="descripcion", label="Descripción del Problema", field_type="TEXT", required=True),
-    FormField(field_id="lectura_medidor", label="Lectura del Medidor", field_type="NUMBER", required=False),
+    FormField(
+        field_id="fecha_visita",
+        label="Fecha de Visita",
+        field_type="DATE",
+        required=True,
+    ),
+    FormField(
+        field_id="descripcion",
+        label="Descripción del Problema",
+        field_type="TEXT",
+        required=True,
+    ),
+    FormField(
+        field_id="lectura_medidor",
+        label="Lectura del Medidor",
+        field_type="NUMBER",
+        required=False,
+    ),
     FormField(
         field_id="tipo_servicio",
         label="Tipo de Servicio",
@@ -31,14 +46,24 @@ SAMPLE_SCHEMA = [
 ]
 
 
-HAPPY_PATH_LLM_RESPONSE = json.dumps({
-    "fields": [
-        {"field_id": "fecha_visita", "extracted_value": "2026-06-02", "confidence": 0.92},
-        {"field_id": "descripcion", "extracted_value": "fuga de gas", "confidence": 0.97},
-        {"field_id": "lectura_medidor", "extracted_value": 340, "confidence": 0.88},
-        {"field_id": "tipo_servicio", "extracted_value": "gas", "confidence": 0.95},
-    ]
-})
+HAPPY_PATH_LLM_RESPONSE = json.dumps(
+    {
+        "fields": [
+            {
+                "field_id": "fecha_visita",
+                "extracted_value": "2026-06-02",
+                "confidence": 0.92,
+            },
+            {
+                "field_id": "descripcion",
+                "extracted_value": "fuga de gas",
+                "confidence": 0.97,
+            },
+            {"field_id": "lectura_medidor", "extracted_value": 340, "confidence": 0.88},
+            {"field_id": "tipo_servicio", "extracted_value": "gas", "confidence": 0.95},
+        ]
+    }
+)
 
 
 @pytest.mark.asyncio
@@ -62,7 +87,9 @@ async def test_form_fill_happy_path(mock_whisper_client, mock_openai_client):
         node_id="node-001",
     )
 
-    with patch("app.utils.audio_utils.prepare_audio_for_whisper", return_value=b"fake_audio"):
+    with patch(
+        "app.utils.audio_utils.prepare_audio_for_whisper", return_value=b"fake_audio"
+    ):
         result = await form_fill_service.process(request)
 
     assert len(result.fields) == 4
@@ -86,7 +113,9 @@ async def test_form_fill_malformed_llm_output(mock_whisper_client, mock_openai_c
 
     from app.services.form_fill import field_extractor
 
-    with patch("app.utils.audio_utils.prepare_audio_for_whisper", return_value=b"fake_audio"):
+    with patch(
+        "app.utils.audio_utils.prepare_audio_for_whisper", return_value=b"fake_audio"
+    ):
         with pytest.raises(LLMOutputValidationError):
             await field_extractor.extract_fields(
                 transcription="texto de prueba",
@@ -99,14 +128,32 @@ async def test_form_fill_malformed_llm_output(mock_whisper_client, mock_openai_c
 @patch("app.services.stt.whisper_service._client")
 async def test_form_fill_partial_fields(mock_whisper_client, mock_openai_client):
     """Caso donde el usuario solo menciona algunos campos."""
-    partial_response = json.dumps({
-        "fields": [
-            {"field_id": "fecha_visita", "extracted_value": None, "confidence": 0.0},
-            {"field_id": "descripcion", "extracted_value": "fuga de agua", "confidence": 0.9},
-            {"field_id": "lectura_medidor", "extracted_value": None, "confidence": 0.0},
-            {"field_id": "tipo_servicio", "extracted_value": "agua", "confidence": 0.85},
-        ]
-    })
+    partial_response = json.dumps(
+        {
+            "fields": [
+                {
+                    "field_id": "fecha_visita",
+                    "extracted_value": None,
+                    "confidence": 0.0,
+                },
+                {
+                    "field_id": "descripcion",
+                    "extracted_value": "fuga de agua",
+                    "confidence": 0.9,
+                },
+                {
+                    "field_id": "lectura_medidor",
+                    "extracted_value": None,
+                    "confidence": 0.0,
+                },
+                {
+                    "field_id": "tipo_servicio",
+                    "extracted_value": "agua",
+                    "confidence": 0.85,
+                },
+            ]
+        }
+    )
     mock_whisper_client.audio.transcriptions.create = AsyncMock(
         return_value="hay una fuga de agua"
     )
@@ -123,7 +170,9 @@ async def test_form_fill_partial_fields(mock_whisper_client, mock_openai_client)
         node_id="node-002",
     )
 
-    with patch("app.utils.audio_utils.prepare_audio_for_whisper", return_value=b"fake_audio"):
+    with patch(
+        "app.utils.audio_utils.prepare_audio_for_whisper", return_value=b"fake_audio"
+    ):
         result = await form_fill_service.process(request)
 
     null_fields = [f for f in result.fields if f.extracted_value is None]
@@ -135,16 +184,36 @@ async def test_form_fill_partial_fields(mock_whisper_client, mock_openai_client)
 @pytest.mark.asyncio
 @patch("app.services.form_fill.field_extractor._client")
 @patch("app.services.stt.whisper_service._client")
-async def test_form_fill_low_confidence_noisy_audio(mock_whisper_client, mock_openai_client):
+async def test_form_fill_low_confidence_noisy_audio(
+    mock_whisper_client, mock_openai_client
+):
     """Caso de audio con ruido: confianzas bajas en todos los campos."""
-    noisy_response = json.dumps({
-        "fields": [
-            {"field_id": "fecha_visita", "extracted_value": "lunes", "confidence": 0.25},
-            {"field_id": "descripcion", "extracted_value": "algo de gas", "confidence": 0.30},
-            {"field_id": "lectura_medidor", "extracted_value": None, "confidence": 0.0},
-            {"field_id": "tipo_servicio", "extracted_value": "gas", "confidence": 0.28},
-        ]
-    })
+    noisy_response = json.dumps(
+        {
+            "fields": [
+                {
+                    "field_id": "fecha_visita",
+                    "extracted_value": "lunes",
+                    "confidence": 0.25,
+                },
+                {
+                    "field_id": "descripcion",
+                    "extracted_value": "algo de gas",
+                    "confidence": 0.30,
+                },
+                {
+                    "field_id": "lectura_medidor",
+                    "extracted_value": None,
+                    "confidence": 0.0,
+                },
+                {
+                    "field_id": "tipo_servicio",
+                    "extracted_value": "gas",
+                    "confidence": 0.28,
+                },
+            ]
+        }
+    )
     mock_whisper_client.audio.transcriptions.create = AsyncMock(
         return_value="[audio con mucho ruido de fondo] lu... gas... algo..."
     )
@@ -161,7 +230,9 @@ async def test_form_fill_low_confidence_noisy_audio(mock_whisper_client, mock_op
         node_id="node-003",
     )
 
-    with patch("app.utils.audio_utils.prepare_audio_for_whisper", return_value=b"fake_audio"):
+    with patch(
+        "app.utils.audio_utils.prepare_audio_for_whisper", return_value=b"fake_audio"
+    ):
         result = await form_fill_service.process(request)
 
     high_confidence_fields = [f for f in result.fields if f.confidence > 0.5]
@@ -171,7 +242,9 @@ async def test_form_fill_low_confidence_noisy_audio(mock_whisper_client, mock_op
 @pytest.mark.asyncio
 @patch("app.services.form_fill.field_extractor._client")
 @patch("app.services.stt.whisper_service._client")
-async def test_form_fill_llm_response_with_extra_text(mock_whisper_client, mock_openai_client):
+async def test_form_fill_llm_response_with_extra_text(
+    mock_whisper_client, mock_openai_client
+):
     """El LLM retorna JSON envuelto en texto explicativo: debe parsearse igual."""
     response_with_text = (
         "Aquí está la extracción de los campos:\n\n"
@@ -187,7 +260,9 @@ async def test_form_fill_llm_response_with_extra_text(mock_whisper_client, mock_
 
     from app.services.form_fill import field_extractor
 
-    with patch("app.utils.audio_utils.prepare_audio_for_whisper", return_value=b"fake_audio"):
+    with patch(
+        "app.utils.audio_utils.prepare_audio_for_whisper", return_value=b"fake_audio"
+    ):
         fields = await field_extractor.extract_fields(
             transcription="Fui el lunes, hay fuga de gas, medidor en 340",
             form_schema=SAMPLE_SCHEMA,
@@ -217,7 +292,9 @@ async def test_form_fill_empty_form_schema(mock_whisper_client, mock_openai_clie
         node_id="node-004",
     )
 
-    with patch("app.utils.audio_utils.prepare_audio_for_whisper", return_value=b"fake_audio"):
+    with patch(
+        "app.utils.audio_utils.prepare_audio_for_whisper", return_value=b"fake_audio"
+    ):
         result = await form_fill_service.process(request)
 
     assert result.fields == []
@@ -227,18 +304,22 @@ async def test_form_fill_empty_form_schema(mock_whisper_client, mock_openai_clie
 @pytest.mark.asyncio
 @patch("app.services.form_fill.field_extractor._client")
 @patch("app.services.stt.whisper_service._client")
-async def test_form_fill_boolean_and_number_types(mock_whisper_client, mock_openai_client):
+async def test_form_fill_boolean_and_number_types(
+    mock_whisper_client, mock_openai_client
+):
     """Verifica extracción correcta de tipos booleanos y numéricos."""
     bool_schema = [
         FormField(field_id="es_urgente", label="¿Es urgente?", field_type="BOOLEAN"),
         FormField(field_id="cantidad", label="Cantidad", field_type="NUMBER"),
     ]
-    response = json.dumps({
-        "fields": [
-            {"field_id": "es_urgente", "extracted_value": True, "confidence": 0.95},
-            {"field_id": "cantidad", "extracted_value": 5, "confidence": 0.90},
-        ]
-    })
+    response = json.dumps(
+        {
+            "fields": [
+                {"field_id": "es_urgente", "extracted_value": True, "confidence": 0.95},
+                {"field_id": "cantidad", "extracted_value": 5, "confidence": 0.90},
+            ]
+        }
+    )
     mock_whisper_client.audio.transcriptions.create = AsyncMock(
         return_value="sí es urgente, necesito 5 unidades"
     )
@@ -248,7 +329,9 @@ async def test_form_fill_boolean_and_number_types(mock_whisper_client, mock_open
 
     from app.services.form_fill import field_extractor
 
-    with patch("app.utils.audio_utils.prepare_audio_for_whisper", return_value=b"fake_audio"):
+    with patch(
+        "app.utils.audio_utils.prepare_audio_for_whisper", return_value=b"fake_audio"
+    ):
         fields = await field_extractor.extract_fields(
             transcription="sí es urgente, necesito 5 unidades",
             form_schema=bool_schema,
@@ -273,13 +356,21 @@ async def test_form_fill_audio_too_large():
 @pytest.mark.asyncio
 @patch("app.services.form_fill.field_extractor._client")
 @patch("app.services.stt.whisper_service._client")
-async def test_form_fill_select_field_approximate_match(mock_whisper_client, mock_openai_client):
+async def test_form_fill_select_field_approximate_match(
+    mock_whisper_client, mock_openai_client
+):
     """SELECT con valor aproximado: LLM elige la opción más cercana con confianza reducida."""
-    response = json.dumps({
-        "fields": [
-            {"field_id": "tipo_servicio", "extracted_value": "gas", "confidence": 0.65},
-        ]
-    })
+    response = json.dumps(
+        {
+            "fields": [
+                {
+                    "field_id": "tipo_servicio",
+                    "extracted_value": "gas",
+                    "confidence": 0.65,
+                },
+            ]
+        }
+    )
     select_schema = [
         FormField(
             field_id="tipo_servicio",
@@ -297,7 +388,9 @@ async def test_form_fill_select_field_approximate_match(mock_whisper_client, moc
 
     from app.services.form_fill import field_extractor
 
-    with patch("app.utils.audio_utils.prepare_audio_for_whisper", return_value=b"fake_audio"):
+    with patch(
+        "app.utils.audio_utils.prepare_audio_for_whisper", return_value=b"fake_audio"
+    ):
         fields = await field_extractor.extract_fields(
             transcription="es algo relacionado con el gasoducto",
             form_schema=select_schema,
@@ -310,7 +403,9 @@ async def test_form_fill_select_field_approximate_match(mock_whisper_client, moc
 @pytest.mark.asyncio
 @patch("app.services.form_fill.field_extractor._client")
 @patch("app.services.stt.whisper_service._client")
-async def test_form_fill_raw_transcription_not_logged_separately(mock_whisper_client, mock_openai_client):
+async def test_form_fill_raw_transcription_not_logged_separately(
+    mock_whisper_client, mock_openai_client
+):
     """Verificar que la transcripción cruda es retornada pero que los logs no la incluyen."""
     transcription_text = "información privada del usuario sobre su domicilio"
     mock_whisper_client.audio.transcriptions.create = AsyncMock(
@@ -329,7 +424,9 @@ async def test_form_fill_raw_transcription_not_logged_separately(mock_whisper_cl
         log_events.append(event_dict.copy())
         return event_dict
 
-    with patch("app.utils.audio_utils.prepare_audio_for_whisper", return_value=b"fake_audio"):
+    with patch(
+        "app.utils.audio_utils.prepare_audio_for_whisper", return_value=b"fake_audio"
+    ):
         result = await form_fill_service.process(
             FormFillRequest(
                 audio_base64="dGVzdA==",

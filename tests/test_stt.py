@@ -15,6 +15,7 @@ from app.utils.audio_utils import (
 
 # ─── Helpers ──────────────────────────────────────────────────────────────────
 
+
 def make_wav_bytes(num_frames: int = 8000, amplitude: int = 8000) -> bytes:
     """Genera un archivo WAV PCM 16-bit mono válido en memoria."""
     output = io.BytesIO()
@@ -39,6 +40,7 @@ def make_mock_whisper_response(text: str) -> str:
 
 # ─── audio_utils unit tests ───────────────────────────────────────────────────
 
+
 def test_base64_roundtrip():
     original = b"hello audio bytes"
     encoded = bytes_to_base64(original)
@@ -48,6 +50,7 @@ def test_base64_roundtrip():
 
 def test_base64_strips_data_uri_prefix():
     import base64
+
     raw = b"audio content"
     b64 = base64.b64encode(raw).decode()
     with_prefix = f"data:audio/wav;base64,{b64}"
@@ -98,6 +101,7 @@ def test_filter_silence_silent_wav_returns_original():
 def test_prepare_audio_for_whisper_full_pipeline():
     """Pipeline completo: base64 → filtro de silencio → validación de tamaño."""
     import base64
+
     wav_bytes = make_wav_bytes(amplitude=5000)
     b64 = base64.b64encode(wav_bytes).decode()
     result = prepare_audio_for_whisper(b64)
@@ -106,6 +110,7 @@ def test_prepare_audio_for_whisper_full_pipeline():
 
 
 # ─── WhisperService integration tests ────────────────────────────────────────
+
 
 @pytest.mark.asyncio
 @patch("app.services.stt.whisper_service._client")
@@ -117,7 +122,9 @@ async def test_whisper_transcribe_happy_path(mock_openai_client):
 
     from app.services.stt import whisper_service
 
-    with patch("app.utils.audio_utils.prepare_audio_for_whisper", return_value=b"fake_wav"):
+    with patch(
+        "app.utils.audio_utils.prepare_audio_for_whisper", return_value=b"fake_wav"
+    ):
         transcription, elapsed_ms = await whisper_service.transcribe("dGVzdA==")
 
     assert transcription == "El medidor marca trescientos cuarenta"
@@ -134,7 +141,9 @@ async def test_whisper_transcribe_strips_whitespace(mock_openai_client):
 
     from app.services.stt import whisper_service
 
-    with patch("app.utils.audio_utils.prepare_audio_for_whisper", return_value=b"fake_wav"):
+    with patch(
+        "app.utils.audio_utils.prepare_audio_for_whisper", return_value=b"fake_wav"
+    ):
         transcription, _ = await whisper_service.transcribe("dGVzdA==")
 
     assert transcription == "texto con espacios"
@@ -148,7 +157,9 @@ async def test_whisper_called_with_spanish_language(mock_openai_client):
 
     from app.services.stt import whisper_service
 
-    with patch("app.utils.audio_utils.prepare_audio_for_whisper", return_value=b"fake_wav"):
+    with patch(
+        "app.utils.audio_utils.prepare_audio_for_whisper", return_value=b"fake_wav"
+    ):
         await whisper_service.transcribe("dGVzdA==")
 
     call_kwargs = mock_openai_client.audio.transcriptions.create.call_args.kwargs
@@ -163,7 +174,9 @@ async def test_whisper_called_with_text_response_format(mock_openai_client):
 
     from app.services.stt import whisper_service
 
-    with patch("app.utils.audio_utils.prepare_audio_for_whisper", return_value=b"fake_wav"):
+    with patch(
+        "app.utils.audio_utils.prepare_audio_for_whisper", return_value=b"fake_wav"
+    ):
         await whisper_service.transcribe("dGVzdA==")
 
     call_kwargs = mock_openai_client.audio.transcriptions.create.call_args.kwargs
@@ -174,6 +187,7 @@ async def test_whisper_called_with_text_response_format(mock_openai_client):
 async def test_whisper_rejects_oversized_audio():
     """Audio mayor a 24MB debe lanzar ValueError antes de llamar a Whisper."""
     import base64
+
     oversized = b"x" * (25 * 1024 * 1024 + 1)
     b64 = base64.b64encode(oversized).decode()
 
@@ -191,7 +205,9 @@ async def test_whisper_transcribe_empty_audio_returns_empty_string(mock_openai_c
 
     from app.services.stt import whisper_service
 
-    with patch("app.utils.audio_utils.prepare_audio_for_whisper", return_value=b"fake_wav"):
+    with patch(
+        "app.utils.audio_utils.prepare_audio_for_whisper", return_value=b"fake_wav"
+    ):
         transcription, elapsed_ms = await whisper_service.transcribe("dGVzdA==")
 
     assert transcription == ""
